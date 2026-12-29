@@ -1,46 +1,37 @@
-# Pupi · Mascota de bolsillo con ESP32
+# Pupi · Implementación de una mascota electrónica con ESP32
 
-Pupi combina una pantalla ST7735, un encoder giratorio y un modelo de estado que evoluciona con el tiempo. Comer, jugar, dormir, limpiar y dar cariño modifican cinco necesidades. La expresión de la mascota depende de la combinación de esos valores.
+Para representar el comportamiento de una mascota electrónica se requiere conservar información acerca de las acciones realizadas por el usuario y del tiempo transcurrido entre ellas. Por ejemplo, al seleccionar la opción de juego se incrementa el indicador de felicidad, pero también se consumen energía y alimento. Si se realiza varias veces la misma acción, la expresión que se presenta en la pantalla puede cambiar aun cuando el usuario continúe seleccionando la opción de juego.
 
-![Despiece de Pupi con pantalla, encoder, placa y piezas de la carcasa](carcasa/vista.png)
+Para ello, en Pupi se definieron cinco variables asociadas a la alimentación, la energía, la felicidad, la limpieza y el cariño. A partir de sus valores se determina el estado de la mascota. La selección de las acciones se realiza mediante un encoder y los resultados se presentan en una pantalla TFT controlada por el ESP32.
 
-## Dos formas de probarlo
+## Organización del programa
 
-**Lógica sin hardware.** Con Make y un compilador C++14, ejecuta
+El [controlador de la aplicación](src/AppController.cpp) interpreta el giro y las pulsaciones del encoder. Cuando se selecciona una acción, el [modelo](src/PetModel.cpp) actualiza las variables correspondientes y determina la expresión que debe presentar la mascota. La [interfaz gráfica](src/PetView.cpp) utiliza esta información para dibujar los indicadores, el menú y la expresión en la pantalla.
 
-```sh
-make test
-```
+La actualización periódica de las necesidades se realiza cada diez segundos. Por otra parte, la animación puede avanzar cada 700 ms. Al manejar estos intervalos por separado se pueden realizar varios cambios en la representación gráfica durante el tiempo que transcurre entre dos actualizaciones de las necesidades.
 
-El resultado esperado es `PASS PetModel`. La [prueba de escritorio](tests/pet.cpp) compila el modelo del firmware con sustitutos mínimos de Arduino y de dos constantes de color. Usa tiempos explícitos y valores aleatorios deterministas. Comprueba los umbrales temporales, las cinco acciones, la saturación entre 0 y 100, el cambio de ánimo y el paso de los minutos.
+## Prueba de funcionamiento
 
-**Firmware completo.** Con PlatformIO Core disponible, ejecuta
+En el [programa de prueba](tests/pet.cpp) el modelo se inicializa en el instante 100 ms. Al consultarlo en 10.099 ms aún no se ha completado el primer intervalo de diez segundos. Al realizar la consulta un milisegundo después se actualizan los indicadores. En la misma prueba se ejecutan las acciones de alimentar, limpiar, acariciar, dormir y jugar, y se comprueba que los valores se mantengan entre 0 y 100.
+
+Para realizar esta comprobación en el computador se requiere Make y un compilador de C++14. El comando `make test` debe finalizar con el mensaje `PASS PetModel`. Para compilar el firmware de la tarjeta se utiliza PlatformIO desde la raíz del repositorio.
 
 ```sh
 pio run -e esp32dev
 ```
 
-La primera compilación puede descargar las dependencias de [platformio.ini](platformio.ini). El entorno fija Espressif32 7.0.1, Adafruit GFX 1.12.6 y ST7735/ST7789 1.11.0. La compilación comprobada generó `.pio/build/esp32dev/firmware.bin` y reportó 22.520 bytes de RAM y 295.685 bytes de flash. El comando solo compila.
+El archivo [platformio.ini](platformio.ini) especifica las versiones de la plataforma y de las bibliotecas de Adafruit. En la compilación de referencia se utilizaron 22.520 bytes de RAM y 295.685 bytes de memoria flash. La compilación genera el archivo de programación y deja pendiente su carga en el ESP32.
 
-## Diseño del firmware
+## Distribución de los componentes
 
-| Componente | Responsabilidad |
-|---|---|
-| [PetModel](src/PetModel.cpp) | Cada 10 s actualiza las necesidades. Cada 700 ms puede avanzar la animación. Calcula el ánimo por prioridades. |
-| [AppController](src/AppController.cpp) | Convierte el giro y las pulsaciones en navegación, mensajes y acciones. |
-| [PetView](src/PetView.cpp) | Dibuja la mascota, los indicadores y el menú en la TFT. |
-| [Config](include/Config.h) | Agrupa los GPIO, tiempos, colores y la selección de entrada. |
+La figura muestra la ubicación de la pantalla y el encoder con respecto a la placa y al compartimiento de la batería. Esta distribución permite establecer la posición de las aberturas antes de imprimir las dos partes de la carcasa.
 
-Una prueba útil para entender el modelo es jugar varias veces seguidas. Aunque aumente la felicidad, el gasto de energía y de alimento puede terminar cambiando la expresión a `Sick`. Esa prioridad está definida en `updateMood()`.
+![Distribución de la pantalla, el encoder, la placa y la batería](carcasa/vista.png)
 
-## Interfaz y mecánica
+En la [configuración de referencia](include/Config.h) se utiliza el puerto SPI del ESP32 para la ST7735, con CS, DC y RST en los GPIO 5, 2 y 4, respectivamente. El encoder utiliza los GPIO 32 y 33, el pulsador de selección utiliza el 27 y el de retorno el 25. Al deshabilitar `USE_ROTARY_ENCODER` se utilizan los pulsadores asociados a los GPIO 15, 27 y 26.
 
-La configuración de referencia usa SPI de hardware para la pantalla, con CS en GPIO 5, DC en 2 y RST en 4. El encoder usa 32 y 33, selección en 27 y volver en 25. Al desactivar `USE_ROTARY_ENCODER`, la navegación usa los botones 15, 27 y 26. Contrasta la asignación con el modelo de placa que tengas.
+En la [descripción de la carcasa](carcasa/README.md) se incluyen los archivos STL, las dimensiones y el procedimiento para regenerar las piezas. La [vista tridimensional](carcasa/vista-3d-pupi.html) permite examinar el conjunto desde el navegador después de descargarlo. Las dimensiones de la pantalla, los conectores y la batería se deben verificar sobre los componentes disponibles antes de realizar la impresión.
 
-La [carcasa](carcasa/README.md) mide 90 × 80 × 44 mm sin la perilla. Incluye cuatro modelos STL, generadores de geometría y una [vista 3D](carcasa/vista-3d-pupi.html) que puedes abrir en el navegador tras clonar. La prueba del modelo y la compilación cubren software. El ajuste de las piezas, la respuesta de los controles y la pantalla se validan en el prototipo físico.
+Las bibliotecas y las herramientas externas conservan sus respectivas licencias.
 
-## Procedencia y atribución
-
-Esta edición usa mensajes de demostración, fija las versiones de las dependencias principales y añade una prueba de escritorio. El material de la carcasa se concentra en el diseño mecánico.
-
-Diseño de Rosnnel Moncada. [Licencia de estudio individual](LICENSE). La docencia institucional que requiere autorización y los usos comerciales se contratan por separado. Las bibliotecas de Adafruit y las herramientas externas conservan sus respectivas licencias.
+Diseño y desarrollo de Rosnnel Moncada. La [licencia de estudio individual](LICENSE) permite estudiar y modificar el material en privado. La docencia institucional que requiera autorización se ofrece mediante licencia de pago. El uso comercial se acuerda por separado.
