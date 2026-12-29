@@ -1,0 +1,6 @@
+*.csv -text
+*.jsonl -text
+*.stl binary
+*.png binary
+*.sh text eol=lf
+*.command text eol=lf
