@@ -1,16 +1,14 @@
-# Diseño de la carcasa de Pupi para placa universal
+# Carcasa de Pupi para placa universal
 
-Para utilizar la mascota electrónica Pupi se requiere observar la pantalla, girar la perilla y accionar los pulsadores una vez se ha cerrado la carcasa. Por esta razón, además de establecer el espacio que ocupan los componentes en el interior, se debe determinar la posición que van a tener con respecto a la cara exterior de la pieza frontal.
+La carcasa de Pupi es un conjunto de piezas para impresión en 3D que permite montar la pantalla, los controles, la placa del ESP32 y la batería de la mascota electrónica. El diseño se realizó para una placa universal de 70 × 50 mm. Al unir el frontal y la base se obtiene una envolvente de 90 × 80 × 44 mm, sin incluir la perilla.
 
-La pantalla y el codificador rotatorio, denominado también *encoder*, se fijan al frontal. En la base se sujeta la placa universal de 70 × 50 mm mediante cuatro presillas. Al unir las dos piezas se obtiene un conjunto de 90 × 80 × 44 mm, sin incluir la perilla.
-
-En la figura se puede observar la ubicación de la batería debajo de la placa y la pieza que la separa de las soldaduras. Al observar el conjunto de frente, la abertura del conector USB de programación se encuentra a la izquierda y las del puerto de carga y el interruptor se encuentran a la derecha.
+La pantalla y el codificador rotatorio se fijan al frontal. En la base se sujeta la placa mediante cuatro presillas y debajo de ella se ubica la batería. La figura muestra la pieza que separa la celda de las soldaduras y permite identificar la posición de los conectores con respecto a la placa.
 
 ![Montaje de la pantalla, encoder, placa universal y batería](vista.png)
 
-Al descargar y abrir la [vista tridimensional](vista-3d-pupi.html) en el navegador se puede girar el conjunto para observar las aberturas laterales.
+Vista desde el frente, la abertura del conector USB de programación se encuentra a la izquierda y las del puerto de carga y el interruptor se encuentran a la derecha. Al descargar y abrir la [vista tridimensional](vista-3d-pupi.html) en el navegador se puede girar el conjunto para observar las caras laterales.
 
-## Piezas y tornillos
+## Piezas y elementos de fijación
 
 | Pieza | Cantidad | Montaje |
 |---|---:|---|
@@ -19,13 +17,13 @@ Al descargar y abrir la [vista tridimensional](vista-3d-pupi.html) en el navegad
 | [Presilla para placa](presilla-pcb.stl) | 4 | Un autorroscante Ø2,5 × 8 mm por presilla. El extremo largo mira hacia dentro y pisa el borde de la placa. |
 | [Separador de la LiPo](separador-lipo.stl) | 1 | Dos autorroscantes Ø2 × 5 mm, con cabeza de hasta 1,2 mm de altura, sobre los postes a ambos lados de la celda. |
 
-Cuatro autorroscantes Ø2 × 4 mm sujetan la pantalla a los postes del frontal, tomando como referencia un PCB de 1,6 mm. El casquillo roscado del encoder atraviesa el frontal y se fija con su arandela y tuerca por fuera. La perilla se coloca después de apretar la tuerca. El orificio de Volver admite un pulsador de panel de Ø7,2 mm. Si se reutiliza un pulsador suelto, hace falta fijarlo a una plaquita o a un soporte y añadir un actuador que atraviese el frontal.
+La pantalla se fija a los postes del frontal mediante cuatro tornillos autorroscantes de Ø2 × 4 mm. Para el espesor de referencia de 1,6 mm de la placa de la pantalla, los apoyos se encuentran a 6,8 mm de la cara exterior y el vidrio queda a 3,05 mm de esta misma cara. El tornillo más próximo al ESP32 deja una holgura nominal de 0,8 mm. En la salida del cableado se debe tener en cuenta el espacio que ocupan los terminales y el conector acoplado.
 
-El vidrio de referencia queda a **3,05 mm de la cara exterior**. El PCB de la TFT apoya en los postes a 6,8 mm. Para conservar este espacio se pueden utilizar conductores soldados que salgan hacia el lateral o una tira acodada si se dispone de espacio suficiente para los dos conectores. El tornillo de la TFT más próximo al ESP32 deja solo 0,8 mm de margen en la envolvente nominal.
+El casquillo roscado del codificador atraviesa el frontal y se sujeta por fuera mediante la arandela y la tuerca. La perilla se coloca después de ajustar la tuerca. El orificio de retorno admite un pulsador de panel de Ø7,2 mm. Si se utiliza un pulsador para montaje en placa se requiere un soporte y un actuador que atraviese el frontal.
 
-Los archivos conservan la orientación de impresión. Antes de imprimir se debe revisar en el laminador la formación de los puentes sobre las aberturas laterales, manteniendo la escala al 100 %. La comprobación realizada en el modelo corresponde a las dimensiones de referencia. El ajuste final depende de las dimensiones de los componentes disponibles y de las tolerancias del proceso de impresión.
+## Comprobación de las dimensiones
 
-## Dimensiones que se deben verificar antes de la impresión
+La tabla relaciona las dimensiones utilizadas en el modelo con las medidas que se deben tomar sobre los componentes disponibles. Los archivos conservan la orientación de impresión. Al revisarlos en el laminador se debe mantener la escala al 100 % y verificar la formación de los puentes sobre las aberturas laterales.
 
 | Elemento | Referencia del modelo | Comprobación física |
 |---|---|---|
@@ -35,10 +33,10 @@ Los archivos conservan la orientación de impresión. Antes de imprimir se debe 
 | LiPo | Una celda de hasta 50 × 36 × 8 mm, más la salida del cable. | Comprobar el tamaño con la funda. La barrera debe cerrar sin comprimir la celda. |
 | USB e interruptor | USB en huecos de 14,5 × 8 mm. Ranura del interruptor de 9 × 3,8 mm. | Presentar los conectores completos y comprobar su profundidad. La ranura del deslizador se dimensionó por referencia. Fijar el cuerpo detrás con sus pestañas o un soporte aislante que se adapte al interruptor real. |
 
-La separación entre los postes de las presillas es de 50,4 mm. Si el ancho de la placa o la tolerancia del proceso de impresión impiden el montaje, al cambiar `clamp_edge_offset` de 3,5 a 4,0 mm se obtiene una separación nominal de 51,4 mm y se conserva un apoyo de 1,4 mm. Para el cargador, el desplazamiento de 0,7 mm hacia el centro permite aumentar la holgura lateral del modelo de 0,1 a 0,8 mm. Antes de ajustar los tornillos se debe comprobar que los conectores se puedan insertar sin desplazar la placa.
+La separación nominal entre los postes de las presillas es de 50,4 mm. Para aumentarla a 51,4 mm se puede modificar `clamp_edge_offset` de 3,5 a 4,0 mm. Con este cambio se conserva un apoyo de 1,4 mm. Al desplazar el cargador 0,7 mm hacia el centro se aumenta la holgura lateral de 0,1 a 0,8 mm. El ajuste final se comprueba presentando los componentes físicos y verificando que la inserción de los conectores no desplace la placa.
 
 ## Generación de las piezas
 
-Las dimensiones se encuentran en la clase `Dimensions` de [modelo.py](modelo.py). La ejecución de `python3 modelo.py` desde esta carpeta requiere NumPy y Manifold3D 4, comprueba las interferencias del modelo y actualiza los archivos STL y las mallas de la vista tridimensional. Para generar nuevamente la imagen del montaje se debe ejecutar `python3 render_montaje.py` con Pillow instalado.
+La clase `Dimensions` de [modelo.py](modelo.py) reúne las dimensiones del conjunto. Con NumPy y Manifold3D 4 instalados, al ejecutar `python3 modelo.py` desde esta carpeta se comprueban las interferencias del modelo y se actualizan los archivos STL y las mallas de la vista tridimensional. Para generar la imagen del montaje se ejecuta `python3 render_montaje.py` con Pillow instalado.
 
 [Descripción del sistema](../README.md) · [Condiciones de uso](../LICENSE)

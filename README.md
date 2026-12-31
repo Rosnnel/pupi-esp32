@@ -1,41 +1,37 @@
-# Pupi · Implementación de una mascota electrónica con ESP32
+# Pupi · Mascota electrónica con ESP32
 
-Para que una mascota electrónica pueda manifestar que tiene hambre o que necesita descansar, es necesario tener en cuenta las actividades que ha realizado y el tiempo transcurrido entre ellas. Por ejemplo, después de jugar varias veces, la mascota puede estar contenta y a la vez encontrarse cansada.
+Pupi es una mascota electrónica de bolsillo desarrollada con el microcontrolador ESP32. El usuario puede alimentarla, jugar con ella, ponerla a dormir, limpiarla y acariciarla mediante un menú que se presenta en una pantalla a color. La expresión de Pupi cambia de acuerdo con las actividades realizadas y el tiempo que transcurre entre ellas.
 
-Para representar este comportamiento en Pupi se utilizan cinco indicadores que representan la alimentación, la energía, la felicidad, la limpieza y el cariño. El valor de cada uno de ellos varía entre 0 y 100 y de la combinación de estos valores depende la expresión que se presenta en la pantalla.
+El diseño comprende el programa del microcontrolador, la interfaz gráfica, el circuito de selección de las actividades y la [carcasa](carcasa/README.md). La separación entre el comportamiento de la mascota y la representación gráfica permite comprobar en el computador cómo responde Pupi a una secuencia de acciones antes de cargar el programa en el ESP32.
 
-Por ejemplo, al seleccionar la opción **Jugar** se incrementa la felicidad en 22 unidades y se disminuye la energía en 12. Si la mascota dispone de 15 unidades de energía, después de jugar le quedan tres. Al repetir la acción se agota la energía y el indicador permanece en cero hasta que se realice una acción que permita recuperarla.
+## Comportamiento de la mascota
 
-Para realizar estas operaciones se utiliza un microcontrolador ESP32, encargado de ejecutar el programa, leer las acciones del usuario y actualizar la pantalla a color (TFT). Al girar la perilla de un codificador rotatorio o *encoder* se recorren las opciones del menú y con el pulsador de selección se indica la actividad que se desea realizar.
+En el [modelo de Pupi](src/PetModel.cpp) se utilizan cinco variables para representar la alimentación, la energía, la felicidad, la limpieza y el cariño. A cada variable se le asignó un valor entre 0 y 100. Una misma actividad puede modificar varias de ellas y el efecto de repetirla depende de los valores que se tenían al comenzar.
 
-## Organización del programa
+Al seleccionar **Jugar**, por ejemplo, la felicidad aumenta en 22 unidades y la energía disminuye en 12. Si antes de jugar se tenían 15 unidades de energía, al finalizar quedan tres. Al seleccionar nuevamente la misma actividad la energía se agota y su indicador permanece en cero. De esta manera la expresión de la mascota puede cambiar aunque el usuario continúe seleccionando la misma opción.
 
-El [controlador de la aplicación](src/AppController.cpp) interpreta el giro y las pulsaciones del encoder. Cuando se selecciona una acción, el [modelo](src/PetModel.cpp) actualiza las variables correspondientes y determina la expresión que debe presentar la mascota. La [interfaz gráfica](src/PetView.cpp) utiliza esta información para dibujar los indicadores, el menú y la expresión en la pantalla.
+El [controlador](src/AppController.cpp) interpreta el giro del codificador rotatorio o *encoder* y las pulsaciones de los botones. Una vez seleccionada la actividad, el modelo actualiza el estado de Pupi y la [interfaz gráfica](src/PetView.cpp) dibuja la expresión y los indicadores correspondientes. Las necesidades se actualizan periódicamente cada diez segundos. En la pantalla principal la animación puede avanzar cada 700 ms, independientemente de esta actualización.
 
-La actualización periódica de las necesidades se realiza cada diez segundos. Por otra parte, la animación puede avanzar cada 700 ms. Al manejar estos intervalos por separado se pueden realizar varios cambios en la representación gráfica durante el tiempo que transcurre entre dos actualizaciones de las necesidades.
+## Prueba del modelo y compilación para el ESP32
 
-## Prueba de funcionamiento
+El [programa de prueba](tests/pet.cpp) inicializa el modelo en el instante 100 ms. Al consultarlo en 10.099 ms aún no ha transcurrido el primer intervalo de diez segundos. Un milisegundo después el indicador de alimentación pasa de 82 a 80 y el de energía de 78 a 77. También se verifica la respuesta de la mascota al seleccionar las distintas actividades y al repetir catorce veces la opción de juego.
 
-En el [programa de prueba](tests/pet.cpp) el modelo se inicializa en el instante 100 ms. Al consultarlo en 10.099 ms aún no se ha completado el primer intervalo de diez segundos. Al realizar la consulta un milisegundo después se actualizan los indicadores. En ese instante el indicador de alimentación pasa de 82 a 80 y el de energía de 78 a 77. El programa comprueba también las acciones de alimentar, limpiar, acariciar y dormir. Finalmente, al repetir catorce veces la acción de jugar se verifica que los indicadores de energía y alimentación lleguen a cero y que cambie el estado de la mascota.
-
-Para realizar esta comprobación en el computador se requieren Make y un compilador de C++14. El comando `make test` debe finalizar con el mensaje `PASS PetModel`. Para generar el programa que se va a cargar en la tarjeta se utiliza PlatformIO desde la raíz del repositorio.
+La prueba se ejecuta con `make test` en un computador con Make y un compilador de C++14. El resultado esperado es `PASS PetModel`. Para compilar el programa que se carga en el ESP32 se utiliza PlatformIO desde la raíz del repositorio.
 
 ```sh
 pio run -e esp32dev
 ```
 
-El archivo [platformio.ini](platformio.ini) especifica las versiones de la plataforma y de las bibliotecas de Adafruit. En la compilación de referencia se utilizaron 22.520 bytes de RAM y 295.685 bytes de memoria flash. La compilación genera el archivo de programación y deja pendiente su carga en el ESP32.
+En [platformio.ini](platformio.ini) se indican las versiones de la plataforma y de las bibliotecas de Adafruit. La compilación de referencia requirió 22.520 bytes de RAM y 295.685 bytes de memoria flash. El comando genera el archivo de programación. La carga en la tarjeta se realiza por separado.
 
-## Distribución de los componentes
+## Conexión y montaje
 
-La figura muestra la ubicación de la pantalla y el encoder con respecto a la placa y al compartimiento de la batería. Esta distribución permite establecer la posición de las aberturas antes de imprimir las dos partes de la carcasa.
+La figura muestra la disposición de la pantalla, el codificador, la placa y la batería. En la [vista tridimensional](carcasa/vista-3d-pupi.html) se pueden examinar también las aberturas de los conectores una vez descargado el archivo.
 
 ![Distribución de la pantalla, el encoder, la placa y la batería](carcasa/vista.png)
 
-El ESP32 envía la información a la pantalla ST7735 mediante una interfaz de comunicación serial (SPI). En la [configuración de referencia](include/Config.h) se utilizan los pines de propósito general (GPIO) 5, 2 y 4 para seleccionar la pantalla (CS), distinguir un dato de un comando (DC) y reiniciar el controlador (RST), respectivamente. El encoder utiliza los GPIO 32 y 33, el pulsador de selección utiliza el 27 y el de retorno el 25. Al deshabilitar `USE_ROTARY_ENCODER` se utilizan los pulsadores asociados a los GPIO 15, 27 y 26.
+La pantalla ST7735 se comunica con el ESP32 mediante SPI. En la [configuración de referencia](include/Config.h), los pines GPIO 5, 2 y 4 corresponden a la selección de la pantalla (CS), la identificación de los datos y comandos (DC) y el reinicio del controlador (RST). El codificador utiliza los pines 32 y 33. Los pulsadores de selección y retorno se conectan a los pines 27 y 25. Al deshabilitar `USE_ROTARY_ENCODER` se utilizan los pulsadores asociados a los pines 15, 27 y 26.
 
-En la [descripción de la carcasa](carcasa/README.md) se incluyen los archivos STL, las dimensiones y el procedimiento para regenerar las piezas. La [vista tridimensional](carcasa/vista-3d-pupi.html) permite examinar el conjunto desde el navegador después de descargarlo. Las dimensiones de la pantalla, los conectores y la batería se deben verificar sobre los componentes disponibles antes de realizar la impresión.
-
-Las bibliotecas y las herramientas externas conservan sus respectivas licencias.
+En la carpeta de la carcasa se incluyen las piezas en formato STL y las dimensiones que se deben contrastar con las de los componentes disponibles antes de imprimirlas. Las bibliotecas y herramientas externas conservan sus respectivas licencias.
 
 Diseño y desarrollo de Rosnnel Moncada. La [licencia de estudio individual](LICENSE) permite estudiar y modificar el material en privado. La docencia institucional que requiera autorización se ofrece mediante licencia de pago. El uso comercial se acuerda por separado.
